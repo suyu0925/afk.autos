@@ -1,0 +1,22 @@
+name: afk-autos-nginx
+
+services:
+  nginx:
+    build: .
+    ports:
+      - "${HTTP_BIND:-80}:80"
+      - "${HTTPS_BIND:-443}:443"
+    volumes:
+      - certificates:/var/lib/afk-tls
+    networks:
+      - default
+      - website
+    restart: unless-stopped
+
+networks:
+  website:
+    external: true
+    name: ${WEBSITE_NETWORK:-afk-autos_default}
+
+volumes:
+  certificates:

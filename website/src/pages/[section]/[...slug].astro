@@ -1,0 +1,49 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getVisibleEntries, type Entry } from '../../lib/content';
+import { sections, type Section } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const entries = await Promise.all((Object.keys(sections) as Section[]).map(getVisibleEntries));
+  return entries.flat().map((entry) => ({
+    params: { section: entry.collection, slug: entry.id },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: Entry;
+}
+
+const { entry } = Astro.props;
+const { title, description, date, tags, draft } = entry.data;
+const section = entry.collection;
+const project = section === 'projects' && 'status' in entry.data ? entry.data : undefined;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={title} description={description} activeSection={section} noindex={draft}>
+  <article class="reading">
+    <header class="reading-header">
+      <a class="back-link" href={`/${section}/`}><span aria-hidden="true">←</span> 全部{sections[section].label}</a>
+      <div class="reading-meta">
+        <time class="mono" datetime={date}>{formatDate(date)}</time>
+        {draft && <span class="badge">草稿</span>}
+        {project && <span class="badge">{project.status}</span>}
+        {tags.map((tag) => <span class="badge">{tag}</span>)}
+      </div>
+      <h1 class="page-title">{title}</h1>
+      <p class="page-description">{description}</p>
+      {project && (project.link || project.repository) && (
+        <div class="hero-links">
+          {project.link && <a class="button button-primary" href={project.link}>访问项目 <span aria-hidden="true">↗</span></a>}
+          {project.repository && <a class="button button-secondary" href={project.repository}>查看源码 <span aria-hidden="true">↗</span></a>}
+        </div>
+      )}
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

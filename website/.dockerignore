@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!package.json
+!package-lock.json
+!astro.config.mjs
+!tsconfig.json
+!nginx.conf
+!src/
+!src/**
+!public/
+!public/**

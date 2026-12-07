@@ -1,0 +1,61 @@
+---
+import { site, sections, type Section } from '../lib/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  activeSection?: Section;
+  noindex?: boolean;
+}
+
+const { title, description = site.description, activeSection, noindex } = Astro.props;
+const pageTitle = title ? `${title} · ${site.name}` : `${site.name} · ${site.domain}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const navigation = Object.entries(sections);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f8f7f2" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{pageTitle}</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label={`${site.name}首页`}>
+          <span class="brand-mark" aria-hidden="true">&gt;_</span>
+          <span>{site.name}</span>
+        </a>
+        <nav aria-label="主导航">
+          {navigation.map(([key, { label }]) => (
+            <a href={`/${key}/`} aria-current={activeSection === key ? 'true' : undefined}>{label}</a>
+          ))}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="shell">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <a href="/" class="mono">{site.domain}</a>
+        <span class="footer-line"><span class="status-dot" aria-hidden="true"></span>我可能不在，网站还醒着。</span>
+      </div>
+    </footer>
+  </body>
+</html>

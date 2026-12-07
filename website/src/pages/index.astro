@@ -1,0 +1,86 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EntryRow from '../components/EntryRow.astro';
+import { entryPath, formatDate, getVisibleEntries } from '../lib/content';
+import { site } from '../lib/site';
+
+const [projects, posts, notes] = await Promise.all([
+  getVisibleEntries('projects'),
+  getVisibleEntries('posts'),
+  getVisibleEntries('notes'),
+]);
+
+const featured = projects.filter(({ data }) => data.featured).slice(0, 3);
+const featuredProjects = featured.length ? featured : projects.slice(0, 3);
+const recent = [...posts, ...notes]
+  .sort((first, second) => second.data.date.localeCompare(first.data.date) || first.id.localeCompare(second.id))
+  .slice(0, 5);
+---
+
+<BaseLayout>
+  <section class="hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <p class="domain mono"><span class="status-dot" aria-hidden="true"></span>{site.domain}</p>
+      <h1 id="home-title">{site.name}<span aria-hidden="true">.</span></h1>
+      <p class="hero-tagline">{site.tagline}</p>
+      <p class="hero-intro">AFK 是暂时离开键盘。人走开了，做过的项目、写下的文章，还有那些没想完的几句话，可以继续待在网上。你随时可以来看看。</p>
+      <div class="hero-links">
+        <a class="button button-primary" href="/projects/">看项目 <span aria-hidden="true">↗</span></a>
+        <a class="button button-secondary" href="/posts/">读文章 <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="terminal" aria-hidden="true">
+      <div class="terminal-bar mono">
+        <span class="terminal-lights"><i></i><i></i><i></i></span>
+        <span>{site.domain}</span>
+      </div>
+      <div class="terminal-body mono">
+        <p class="terminal-command"><span>$</span> whoami</p>
+        <p>away from keyboard<span class="terminal-muted">_</span></p>
+        <p class="terminal-command"><span>$</span> uptime</p>
+        <p class="terminal-online"><span class="status-dot"></span> thoughts online<span class="terminal-cursor"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section" aria-labelledby="projects-title">
+    <div class="section-heading">
+      <h2 id="projects-title">项目</h2>
+      <a href="/projects/">全部项目 <span aria-hidden="true">↗</span></a>
+    </div>
+
+    {featuredProjects.length ? (
+      <ul class="project-grid">
+        {featuredProjects.map((project) => (
+          <li>
+            <a class="project-card" href={entryPath(project)}>
+              <div class="project-card-meta">
+                <span class="badge">{project.data.draft ? '草稿' : project.data.status}</span>
+                <span class="project-arrow" aria-hidden="true">↗</span>
+              </div>
+              <h3>{project.data.title}</h3>
+              <p>{project.data.description}</p>
+              <div class="project-card-footer">
+                <span>{project.data.tags.join(' / ')}</span>
+                <time class="mono" datetime={project.data.date}>{formatDate(project.data.date)}</time>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : <p class="empty">项目会陆续放到这里。</p>}
+  </section>
+
+  <section class="home-section" aria-labelledby="recent-title">
+    <div class="section-heading">
+      <h2 id="recent-title">最近更新</h2>
+      <a href="/notes/">全部随记 <span aria-hidden="true">↗</span></a>
+    </div>
+    {recent.length ? (
+      <ul class="entry-list" aria-labelledby="recent-title">
+        {recent.map((entry) => <EntryRow entry={entry} showSection />)}
+      </ul>
+    ) : <p class="empty">写下的文章和随记会出现在这里。</p>}
+  </section>
+</BaseLayout>

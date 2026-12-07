@@ -1,0 +1,33 @@
+---
+import { entryPath, formatDate, type Entry } from '../lib/content';
+import { sections } from '../lib/site';
+
+interface Props {
+  entry: Entry;
+  showSection?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { entry, showSection, headingLevel: Heading = 'h3' } = Astro.props;
+const { date, title, description, draft } = entry.data;
+const label = showSection
+  ? sections[entry.collection].label
+  : entry.collection === 'projects' && 'status' in entry.data
+    ? entry.data.status
+    : undefined;
+---
+
+<li class="entry-row">
+  <a href={entryPath(entry)}>
+    <time class="mono" datetime={date}>{formatDate(date)}</time>
+    <div class="entry-copy">
+      <div class="entry-title">
+        <Heading>{title}</Heading>
+        {label && <span class="badge">{label}</span>}
+        {draft && <span class="badge">草稿</span>}
+      </div>
+      <p>{description}</p>
+    </div>
+    <span class="entry-arrow" aria-hidden="true">↗</span>
+  </a>
+</li>

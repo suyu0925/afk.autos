@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EntryRow from '../../components/EntryRow.astro';
+import { getVisibleEntries } from '../../lib/content';
+import { sections, type Section } from '../../lib/site';
+
+export function getStaticPaths() {
+  return (Object.keys(sections) as Section[]).map((section) => ({ params: { section } }));
+}
+
+const { section } = Astro.params;
+const { listTitle, description } = sections[section];
+const entries = await getVisibleEntries(section);
+---
+
+<BaseLayout title={listTitle} description={description} activeSection={section}>
+  <section class="listing" aria-labelledby="listing-title">
+    <h1 class="page-title" id="listing-title">{listTitle}</h1>
+    <p class="page-description">{description}</p>
+    {entries.length ? (
+      <ul class="entry-list" aria-labelledby="listing-title">
+        {entries.map((entry) => <EntryRow entry={entry} headingLevel="h2" />)}
+      </ul>
+    ) : <p class="empty">这里暂时是空的。</p>}
+  </section>
+</BaseLayout>
